@@ -1,0 +1,19 @@
+# This file is where you define your pipelines. You can define multiple.
+# For more information on multiple pipelines, see the documentation:
+#   https://www.elastic.co/guide/en/logstash/current/multiple-pipelines.html
+
+## news
+- pipeline.id: news
+  path.config: "/usr/share/logstash/pipeline/news/news.conf"
+
+## comment-fa
+- pipeline.id: news-comment-fa
+  path.config: "/usr/share/logstash/pipeline/news/comment-fa.conf"
+
+## newsagency
+- pipeline.id: news-newsagency
+  path.config: "/usr/share/logstash/pipeline/news/newsagency.conf"
+
+## newsagency
+- pipeline.id: news-processed
+  path.config: "/usr/share/logstash/pipeline/news/news-processed.conf"

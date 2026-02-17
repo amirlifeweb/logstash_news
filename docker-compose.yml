@@ -1,0 +1,53 @@
+version: '3.5'
+
+networks:
+  logstash-network:
+    external: true
+
+services:
+  logstash:
+    build: docker
+    image: logstash-pipeline
+    container_name: logstash_${PIPELINE_NAME}
+    hostname: ${PIPELINE_NAME}_${SERVER_NAME}
+    restart: always
+    volumes:
+      - ./data:/usr/share/logstash/data/
+      - ./pipeline:/usr/share/logstash/pipeline/
+      - ./pipeline/${PIPELINE_NAME}.yml:/usr/share/logstash/config/pipelines.yml
+      - ./extra:/extra
+    env_file: variables.env
+    environment:
+      LS_JAVA_OPTS: "${LS_JAVA_OPTS}"
+      LOG_LEVEL: warn
+      PIPELINE_WORKERS: 6
+      PIPELINE_ORDERED: "false"
+      PIPELINE_ECS_COMPATIBILITY: disabled
+      XPACK_MONITORING_ENABLED: '${XPACK_MONITORING_ENABLED:-true}'
+      XPACK_MONITORING_ELASTICSEARCH_HOSTS: '["http://coordinate-node-5:9200", "http://coordinate-node-4:9200", "http://coordinate-node-3:9200", "http://coordinate-node-2:9200", "http://coordinate-node-1:9200"]'
+      XPACK_MONITORING_ELASTICSEARCH_USERNAME: ${LOGSTASH_USERNAME}
+      XPACK_MONITORING_ELASTICSEARCH_PASSWORD: ${LOGSTASH_PASSWORD}
+    extra_hosts:
+      - "coordinate-node-1:${COORDINATE_NODE_1}"
+      - "coordinate-node-2:${COORDINATE_NODE_2}"
+      - "coordinate-node-3:${COORDINATE_NODE_3}"
+      - "coordinate-node-4:${COORDINATE_NODE_4}"
+      - "coordinate-node-5:${COORDINATE_NODE_5}"
+      - "kafka-1:${KAFKA_1}"
+      - "kafka-2:${KAFKA_2}"
+      - "kafka-3:${KAFKA_3}"
+      - "kafka-4:${KAFKA_4}"
+      - "kafka-5:${KAFKA_5}"
+      - "kafka-6:${KAFKA_6}"
+      - "kafka-new-1:${KAFKA_NEW_1}"
+      - "kafka-new-2:${KAFKA_NEW_2}"
+      - "kafka-new-3:${KAFKA_NEW_3}"
+      - "kafka-new-4:${KAFKA_NEW_4}"
+      - "kafka-new-5:${KAFKA_NEW_5}"
+      - "kafka-new-6:${KAFKA_NEW_6}"
+    logging:
+      options:
+        max-size: "1m"
+        max-file: "10"
+    networks:
+      - logstash-network
